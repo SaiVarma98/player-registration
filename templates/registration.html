@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MPL Season 2 - Jersey Registration</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="min-h-screen bg-[#070b18] text-white flex justify-center items-center p-6">
+
+<div class="w-full max-w-xl bg-[#111a30] border border-yellow-400 rounded-3xl shadow-2xl p-8">
+
+    <div class="text-center mb-8">
+
+        <h1 class="text-4xl font-bold text-yellow-400">
+            🏏 MPL Season 2
+        </h1>
+
+        <p class="text-gray-300 mt-2">
+            Official Jersey Registration
+        </p>
+
+    </div>
+
+    <!-- Registration Form -->
+
+    <div id="formContainer">
+
+        <form id="playerForm" class="space-y-5">
+
+            <div>
+                <label class="block mb-1 text-yellow-300">
+                    Full Name *
+                </label>
+
+                <input id="fullName"
+                    class="w-full rounded-xl bg-gray-800 border border-gray-600 p-3"
+                    required>
+            </div>
+
+            <div>
+                <label class="block mb-1 text-yellow-300">
+                    Jersey Name *
+                </label>
+
+                <input id="jerseyName"
+                    maxlength="15"
+                    class="w-full rounded-xl bg-gray-800 border border-gray-600 p-3"
+                    placeholder="Name to print on jersey"
+                    required>
+            </div>
+
+            <div>
+                <label class="block mb-1 text-yellow-300">
+                    Jersey Number  *
+                </label>
+
+                <input id="jerseyNumber"
+                    type="number"
+                    min="1"
+                    max="10000"
+                    class="w-full rounded-xl bg-gray-800 border border-gray-600 p-3"
+                    required>
+            </div>
+
+            <div>
+
+                <label class="block mb-2 text-yellow-300">
+                    T-Shirt Sleeve *
+                </label>
+
+                <label class="mr-6">
+                    <input type="radio"
+                        name="sleeveType"
+                        value="Half Sleeve"
+                        checked>
+                    Half Sleeve
+                </label>
+
+                <label>
+                    <input type="radio"
+                        name="sleeveType"
+                        value="Full Sleeve">
+                    Full Sleeve
+                </label>
+
+            </div>
+
+            <div>
+
+                <label class="block mb-1 text-yellow-300">
+                    T-Shirt Size *
+                </label>
+
+                <select id="shirtSize"
+                    class="w-full rounded-xl bg-gray-800 border border-gray-600 p-3"
+                    required>
+
+                    <option value="">Select Size</option>
+                    <option>S</option>
+                    <option>M</option>
+                    <option>L</option>
+                    <option>XL</option>
+                    <option>XXL</option>
+                    <option>XXXL</option>
+
+                </select>
+
+                <p class="text-sm text-yellow-300 mt-2">
+                    💡 If you're unsure about your size,
+                    we recommend choosing
+                    <strong>one size larger</strong>.
+                </p>
+
+            </div>
+
+            <!-- Payment -->
+
+            <div class="text-center py-4">
+
+                <p class="text-yellow-300 font-bold text-lg">
+                    Registration Fee ₹500
+                </p>
+
+                <img src="/static/qr.png"
+                    class="mx-auto w-56 mt-3 rounded-xl border-2 border-yellow-400 shadow-lg">
+
+                <p class="text-sm text-gray-400 mt-2">
+                    Scan using PhonePe, Google Pay or Paytm
+                </p>
+
+            </div>
+
+            <div>
+
+                <label class="block mb-1 text-yellow-300">
+                    UPI Transaction ID (Optional)
+                </label>
+
+                <input id="upiTxn"
+                    class="w-full rounded-xl bg-gray-800 border border-gray-600 p-3"
+                    placeholder="Enter transaction reference">
+
+            </div>
+
+            <button
+                type="submit"
+                class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold py-3 rounded-xl transition">
+
+                Register Player
+
+            </button>
+
+            <p id="msg" class="text-center mt-4 text-red-400"></p>
+
+        </form>
+
+    </div>
+
+    <!-- Success Screen -->
+
+    <div id="successContainer" class="hidden text-center py-10">
+
+        <div class="w-24 h-24 mx-auto rounded-full bg-green-500 flex items-center justify-center text-5xl">
+            ✓
+        </div>
+
+        <h2 class="text-3xl font-bold text-green-400 mt-6">
+            Registration Successful!
+        </h2>
+
+        <p class="text-gray-300 mt-3">
+            Thank you for registering for
+            <strong>MPL Season 2</strong>.
+        </p>
+
+        <p class="text-yellow-300 mt-2">
+            Your registration has been received successfully.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+const form=document.getElementById("playerForm");
+const formContainer=document.getElementById("formContainer");
+const successContainer=document.getElementById("successContainer");
+const msg=document.getElementById("msg");
+
+form.addEventListener("submit",async(e)=>{
+
+e.preventDefault();
+
+const player={
+
+full_name:fullName.value.trim(),
+jersey_name:jerseyName.value.trim(),
+jersey_number:Number(jerseyNumber.value),
+sleeve_type:document.querySelector('input[name="sleeveType"]:checked').value,
+shirt_size:shirtSize.value,
+upi_txn:upiTxn.value.trim()
+
+};
+
+if(!player.full_name){
+msg.innerHTML="Please enter your full name.";
+return;
+}
+
+if(!player.jersey_name){
+msg.innerHTML="Please enter a jersey name.";
+return;
+}
+
+if(player.jersey_number<1||player.jersey_number>10000){
+msg.innerHTML="Jersey number must be between 1 and 10000.";
+return;
+}
+
+if(!player.shirt_size){
+msg.innerHTML="Please select a T-shirt size.";
+return;
+}
+
+const res=await fetch("/register-player",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(player)
+
+});
+
+const data=await res.json();
+
+if(data.success){
+
+formContainer.classList.add("hidden");
+successContainer.classList.remove("hidden");
+
+window.scrollTo({
+top:0,
+behavior:"smooth"
+});
+
+}else{
+
+msg.innerHTML=data.message;
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
